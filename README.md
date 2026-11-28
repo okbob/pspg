@@ -109,7 +109,7 @@ Installation on macOS/homebrew is simple by `brew install pspg`.
     Output format options:
       -a, --ascii              force ascii
       -b, --blackwhite         black-white style
-      -s, --style=N            set color style number (0..22)
+      -s, --style=N            set color style number (0..24)
       --bold-labels            row, column labels use bold font
       --bold-cursor            cursor use bold font
       --border                 type of borders (0..2)
