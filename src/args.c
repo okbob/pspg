@@ -12,6 +12,7 @@
  */
 
 #include <ctype.h>
+#include <errno.h>
 #include <getopt.h>
 #include <limits.h>
 #include <stddef.h>
@@ -383,6 +384,64 @@ print_info(void)
 
 }
 
+static long
+to_long_with_check(char *ptr, bool *is_error)
+{
+	char	   *endptr;
+	long		result;
+
+	errno = 0;
+	*is_error = true;
+
+	result = strtol(ptr, &endptr, 10);
+
+	if (errno != 0)
+	{
+		if (errno == ERANGE)
+		{
+			format_error("strtol: ERANGE error");
+			return 0;
+		}
+
+		leave("strtol: %m");
+		return 0;
+	}
+
+	if (endptr == ptr)
+	{
+		format_error("missing digits");
+		return 0;
+	}
+
+	*is_error = false;
+
+	return result;
+}
+
+/*
+ * Returns int value converted from string from a specified range
+ */
+static int
+to_int_with_range_check(char *_optarg, const char *msg, int a, int b, bool *is_error)
+{
+	long		val;
+
+	val = to_long_with_check(optarg, is_error);
+	if (*is_error)
+		return 0;
+
+	if (val < a || val > b)
+	{
+		*is_error = true;
+		format_error(msg, a, b);
+		return 0;
+	}
+
+	*is_error = false;
+
+	return (int) val;
+}
+
 bool
 readargs(char **argv,
 		 int argc,
@@ -401,7 +460,8 @@ readargs(char **argv,
 	while ((opt = getopt_long(argc, argv, "abs:c:d:f:h:p:XVFgGiIq:U:w:W",
 							  long_options, &option_index)) != -1)
 	{
-		int		n;
+		int			n;
+		bool		is_error;
 
 		switch (opt)
 		{
@@ -517,12 +577,13 @@ readargs(char **argv,
 				opts->query = optarg;
 				break;
 			case 'w':
-				opts->watch_time = atoi(optarg);
-				if (opts->watch_time < 0 || opts->watch_time > 3600)
-				{
-					state->errstr = "query watch time can be between 0 and 3600";
+				n = to_int_with_range_check(optarg,
+											"query watch time can be between %d and %d", 0, 3600,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
+				opts->watch_time = n;
 				break;
 			case 2:
 				opts->no_mouse = true;
@@ -584,12 +645,12 @@ readargs(char **argv,
 				opts->csv_separator = *optarg;
 				break;
 			case 19:
-				n = atoi(optarg);
-				if (n < 0 || n > 2)
-				{
-					state->errstr = "csv border type can be between 0 and 2";
+				n = to_int_with_range_check(optarg,
+											"csv border type can be between %d and %d", 0, 2,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
 				opts->border_type = n;
 				break;
 			case 21:
@@ -608,12 +669,13 @@ readargs(char **argv,
 				opts->log_pathname = sstrdup(optarg);
 				break;
 			case 26:
-				state->reserved_rows = atoi(optarg);
-				if (state->reserved_rows < 1 || state->reserved_rows > 100)
-				{
-					state->errstr = "reserved rows should be between 1 and 100";
+				n = to_int_with_range_check(optarg,
+											"reserved rows should be between %d and %d", 1, 100,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
+				state->reserved_rows = n;
 				break;
 			case 27:
 				state->interactive = true;
@@ -668,12 +730,13 @@ readargs(char **argv,
 				opts->quit_on_f3 = true;
 				break;
 			case 36:
-				state->boot_wait = atoi(optarg);
-				if (state->boot_wait < 0 || state->boot_wait > 120)
-				{
-					state->errstr = "wait should be between 1 and 120 (sec)";
+				n = to_int_with_range_check(optarg,
+											"wait should be between %d and %d (sec)", 0, 120,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
+				state->boot_wait = n;
 				break;
 			case 38:
 				opts->csv_skip_columns_like = sstrdup(optarg);
@@ -688,12 +751,13 @@ readargs(char **argv,
 				opts->show_scrollbar = false;
 				break;
 			case 42:
-				opts->clipboard_app = atoi(optarg);
-				if (opts->clipboard_app < 1 || opts->clipboard_app > 4)
-				{
-					state->errstr = "value of clipboard_app should be 1, 2, 3 or 4";
+				n = to_int_with_range_check(optarg,
+											"value of clipboard_app should be %d, 2, 3 or %d", 1, 4,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
+				opts->clipboard_app = n;
 				break;
 			case 'V':
 				print_version();
@@ -705,21 +769,21 @@ readargs(char **argv,
 				opts->theme = 0;
 				break;
 			case 's':
-				n = atoi(optarg);
-				if (n < 0 || n > MAX_STYLE)
-				{
-					format_error("only color schemas 0 .. %d are supported", MAX_STYLE);
+				n = to_int_with_range_check(optarg,
+											"only color schemas %d .. %d are supported", 0, MAX_STYLE,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
 				opts->theme = n;
 				break;
 			case 'c':
-				n = atoi(optarg);
-				if (n < 0 || n > 9)
-				{
-					state->errstr = "fixed columns should be between 0 and 4";
+				n = to_int_with_range_check(optarg,
+											"fixed columns should be between %d and %d", 0, 9,
+											&is_error);
+				if (is_error)
 					return false;
-				}
+
 				opts->freezed_cols = n;
 				break;
 			case 'f':
@@ -748,7 +812,10 @@ readargs(char **argv,
 				{
 					long	port;
 
-					port = strtol(optarg, NULL, 10);
+					port = to_long_with_check(optarg, &is_error);
+					if (is_error)
+						return false;
+
 					if ((port < 1) || (port > 65535))
 					{
 						format_error("invalid port number: %s", optarg);
@@ -803,9 +870,14 @@ readargs(char **argv,
 				opts->hide_header_line = true;
 				break;
 			case 52:
-				opts->esc_delay = atoi(optarg);
-				break;
+				n = to_int_with_range_check(optarg,
+											"value for esc-delay is out of range", 0, INT_MAX,
+											&is_error);
+				if (is_error)
+					return false;
 
+				opts->esc_delay = n;
+				break;
 			case 53:
 				opts->on_exit_clean = true;
 				break;
@@ -843,7 +915,10 @@ readargs(char **argv,
 				break;
 
 			case 59:
-				lopt = atol(optarg);
+				lopt = to_long_with_check(optarg, &is_error);
+				if (is_error)
+					return false;
+
 				if (lopt < 0 || lopt > UINT_MAX)
 				{
 					state->errstr = "value for csv-trim-width is out of range (0 .. INT_MAX)";
@@ -854,7 +929,10 @@ readargs(char **argv,
 				break;
 
 			case 60:
-				lopt = atol(optarg);
+				lopt = to_long_with_check(optarg, &is_error);
+				if (is_error)
+					return false;
+
 				if (lopt < 0 || lopt > UINT_MAX)
 				{
 					state->errstr = "value for csv-trim-rows is out of range (0 .. INT_MAX)";
