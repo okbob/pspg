@@ -291,13 +291,18 @@ tablename_generator(const char *text, int state)
 
 	while (list_index < current_state->desc->columns)
 	{
+		CRange	   *cr = &current_state->desc->cranges[list_index++];
 		const char *name;
 		int			name_len;
 
-		name = current_state->desc->namesline + current_state->desc->cranges[list_index].name_offset;
-		name_len = current_state->desc->cranges[list_index].name_size;
-
 		list_index += 1;
+
+		/* skip columns without name */
+		if (cr->name_size <= 0)
+			continue;
+
+		name = current_state->desc->namesline + cr->name_offset;
+		name_len = cr->name_size;
 
 		if (use_utf8)
 		{

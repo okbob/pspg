@@ -285,9 +285,22 @@ print_column_names(WINDOW *win,
 		if (srcx + maxx <= col->xmin)
 			continue;
 
-		colname = desc->namesline + col->name_offset;
-		colname_size = col->name_size;
-		colname_width = col->name_width;
+		/* the background of the names row is already cleared */
+		if (col->name_size <= 0)
+			continue;
+
+		if (col->name_size <= 0)
+		{
+			colname = "";
+			colname_size = 0;
+			colname_width = 0;
+		}
+		else
+		{
+			colname = desc->namesline + col->name_offset;
+			colname_size = col->name_size;
+			colname_width = col->name_width;
+		}
 
 		col_val_xmin = col->xmin;
 		if (desc->headline_transl[col_val_xmin] == 'I' ||

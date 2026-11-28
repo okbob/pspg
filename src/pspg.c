@@ -6335,6 +6335,9 @@ recheck_end:
 
 							for (colnum = startcolumn; colnum <= desc.columns; colnum++)
 							{
+								if (desc.cranges[colnum - 1].name_size <= 0)
+									continue;
+
 								if (use_utf8)
 								{
 									if (utf8_nstrstr_with_sizes(desc.namesline + desc.cranges[colnum - 1].name_offset,
@@ -6365,6 +6368,9 @@ recheck_end:
 
 								for (colnum = 1; colnum < startcolumn; colnum++)
 								{
+									if (desc.cranges[colnum - 1].name_size <= 0)
+										continue;
+
 									if (nstrstr_with_sizes(desc.namesline + desc.cranges[colnum - 1].name_offset,
 														   desc.cranges[colnum - 1].name_size,
 														   scrdesc.searchcolterm,
