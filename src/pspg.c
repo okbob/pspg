@@ -3799,6 +3799,13 @@ reinit_theme:
 							if (desc.headline_transl)
 								finalize_tabular_data(&desc);
 
+							/* fresh data can have a different number of columns */
+							if (last_ordered_column > desc.columns)
+								last_ordered_column = -1;
+
+							if (vertical_cursor_column > desc.columns)
+								vertical_cursor_column = desc.columns;	/* 0 when not a table */
+
 							trim_footer_rows(&desc);
 
 							if (desc.headline_transl != NULL && !desc.is_expanded_mode)
@@ -3843,6 +3850,9 @@ reinit_theme:
 								first_row = cursor_row - VISIBLE_DATA_ROWS + 1;
 
 							first_row = adjust_first_row(first_row, &desc, &scrdesc);
+
+							if (opts.vertical_cursor && vertical_cursor_column > 0)
+								last_x_focus = get_x_focus(vertical_cursor_column, cursor_col, &desc, &scrdesc);
 
 							last_watch_sec = sec; last_watch_ms = ms;
 
