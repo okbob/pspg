@@ -338,13 +338,13 @@ get_prev_token(int start, const char **token, int *size)
 
 		while (ptr > rl_line_buffer)
 		{
-			if (isalnum(*(ptr - 1)))
+			if (isalnum((unsigned char) *(ptr - 1)))
 				ptr -= 1;
 			else
 				break;
 		}
 
-		if (isalnum(*ptr))
+		if (isalnum((unsigned char) *ptr))
 			get_token(ptr, token, size);
 	}
 }

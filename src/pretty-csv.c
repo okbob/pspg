@@ -394,7 +394,7 @@ is_header(RowBucketType *rb)
 	{
 		if (row->fields[i][0] == '\0')
 			return false;
-		if (isdigit((row->fields[i])[0]))
+		if (isdigit((unsigned char) (row->fields[i])[0]))
 			return false;
 	}
 
@@ -404,7 +404,7 @@ is_header(RowBucketType *rb)
 	{
 		if (row->fields[i][0] == '\0')
 			return true;
-		if (isdigit((row->fields[i])[0]))
+		if (isdigit((unsigned char) (row->fields[i])[0]))
 			return true;
 	}
 
@@ -906,7 +906,7 @@ postprocess_fields(int nfields,
 
 			while (*ptr)
 			{
-				if (isdigit(*ptr))
+				if (isdigit((unsigned char) *ptr))
 					digits += 1;
 				else if (*ptr != '-' && *ptr != ' ' && *ptr != ':')
 					total += 1;
@@ -959,7 +959,7 @@ postprocess_fields(int nfields,
 			linebuf->tsizes[i] += total;
 			linebuf->digits[i] += digits;
 
-			if (isdigit(*row->fields[i]))
+			if (isdigit((unsigned char) *row->fields[i]))
 				linebuf->firstdigit[i]++;
 		}
 

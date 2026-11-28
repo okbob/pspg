@@ -26,7 +26,7 @@ nstreq(const char *str1, const char *str2)
 		if (*str2 == '\0')
 			return false;
 
-		if (toupper(*str1++) != toupper(*str2++))
+		if (toupper((unsigned char) *str1++) != toupper((unsigned char) *str2++))
 			return false;
 	}
 
@@ -56,10 +56,10 @@ nstrstr(const char *haystack, const char *needle)
 		if (needle_prev != needle_cur)
 		{
 			needle_prev = needle_cur;
-			f1 = toupper(*needle_cur);
+			f1 = toupper((unsigned char) *needle_cur);
 		}
 
-		f2 = toupper(*haystack_cur);
+		f2 = toupper((unsigned char) *haystack_cur);
 		if (f1 == f2)
 		{
 			needle_cur += 1;
@@ -102,10 +102,10 @@ nstrstr_with_sizes(const char *haystack,
 		if (needle_prev != needle_cur)
 		{
 			needle_prev = needle_cur;
-			f1 = toupper(*needle_cur);
+			f1 = toupper((unsigned char) *needle_cur);
 		}
 
-		f2 = toupper(*haystack_cur);
+		f2 = toupper((unsigned char) *haystack_cur);
 		if (f1 == f2)
 		{
 			needle_cur += 1;
@@ -135,7 +135,7 @@ nstarts_with_with_sizes(const char *str,
 
 	while (pattern_size > 0)
 	{
-		if (toupper(*str++) != toupper(*pattern++))
+		if (toupper((unsigned char) *str++) != toupper((unsigned char) *pattern++))
 			return false;
 
 		pattern_size -= 1;
@@ -169,8 +169,8 @@ nstrstr_ignore_lower_case(const char *haystack, const char *needle)
 		if (needle_prev != needle_cur)
 		{
 			needle_prev = needle_cur;
-			needle_char_is_upper = isupper(*needle_cur);
-			f1 = toupper(*needle_cur);
+			needle_char_is_upper = isupper((unsigned char) *needle_cur);
+			f1 = toupper((unsigned char) *needle_cur);
 		}
 
 		if (needle_char_is_upper)
@@ -181,7 +181,7 @@ nstrstr_ignore_lower_case(const char *haystack, const char *needle)
 		else
 		{
 			/* case insensitive */
-			eq = f1 == toupper(*haystack_cur);
+			eq = f1 == toupper((unsigned char) *haystack_cur);
 		}
 
 		if (eq)

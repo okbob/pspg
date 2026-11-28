@@ -340,7 +340,7 @@ chr_casexfrm(ST_MENU_CONFIG *config, char *str)
 	}
 	else
 	{
-		buffer[0] = tolower(str[0]);
+		buffer[0] = tolower((unsigned char) str[0]);
 		buffer[1] = '\0';
 
 		result = strdup(buffer);

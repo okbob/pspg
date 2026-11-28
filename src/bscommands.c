@@ -54,10 +54,10 @@ get_token(const char *instr, const char **token, int *n)
 	if (*instr == '\0')
 		return NULL;
 
-	if (isalpha(*instr))
+	if (isalpha((unsigned char) *instr))
 	{
 		*token = instr++;
-		while (isalpha(*instr))
+		while (isalpha((unsigned char) *instr))
 			instr += 1;
 
 		*n = instr - *token;
@@ -110,18 +110,18 @@ get_identifier(const char *instr,
 				instr += 1;
 		}
 	}
-	else if (isalpha(*instr) || *instr == '_')
+	else if (isalpha((unsigned char) *instr) || *instr == '_')
 	{
 		*ident = instr++;
-		while (isalnum(*instr) || *instr == '_')
+		while (isalnum((unsigned char) *instr) || *instr == '_')
 			instr += 1;
 
 		*n = instr - *ident;
 	}
-	else if (allow_colnum && isdigit(*instr))
+	else if (allow_colnum && isdigit((unsigned char) *instr))
 	{
 		*ident = instr++;
-		while (isdigit(*instr) || *instr == '_')
+		while (isdigit((unsigned char) *instr) || *instr == '_')
 			instr += 1;
 
 		*n = instr - *ident;
@@ -626,7 +626,7 @@ parse_and_eval_bscommand(const char *cmdline,
 		cmdline += 1;
 	}
 
-	if (isdigit(*cmdline))
+	if (isdigit((unsigned char) *cmdline))
 	{
 		*long_argument = strtol(cmdline, &endptr, 10);
 
@@ -670,7 +670,7 @@ parse_and_eval_bscommand(const char *cmdline,
 	n = 0;
 	ptr = cmdline;
 
-	while (isalpha(*ptr))
+	while (isalpha((unsigned char) *ptr))
 	{
 		ptr += 1;
 		n += 1;
@@ -820,7 +820,7 @@ parse_and_eval_bscommand(const char *cmdline,
 
 		if (len > 0)
 		{
-			if (isdigit(*ident))
+			if (isdigit((unsigned char) *ident))
 			{
 				/* entered column number */
 				*long_argument = strtol(ident, NULL, 10);

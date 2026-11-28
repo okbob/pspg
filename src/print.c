@@ -655,7 +655,7 @@ is_upper_char(char *chr)
 	if (use_utf8)
 		return utf8_isupper(chr);
 
-	return isupper(*chr);
+	return isupper((unsigned char) *chr);
 }
 
 static bool
@@ -664,16 +664,16 @@ is_ascii_alnum(char chr)
 	if (use_utf8 && (chr & 0x80))
 		return false;
 
-	return isalnum(chr);
+	return isalnum((unsigned char) chr);
 }
 
 static bool
 is_ascii_alpha(char chr)
 {
-	if (use_utf8 && (chr & 0x80))
+	if (use_utf8 && (((unsigned char) chr) & 0x80))
 		return false;
 
-	return isalpha(chr);
+	return isalpha((unsigned char) chr);
 }
 
 /*
@@ -790,7 +790,7 @@ parse_line(char *line, SpecialWord *words, int maxwords)
 
 			while (is_ascii_alnum(*line) || *line == '_')
 			{
-				if (islower(*line))
+				if (islower((unsigned char) *line))
 					only_upper = false;
 
 				line += 1;
@@ -804,7 +804,7 @@ parse_line(char *line, SpecialWord *words, int maxwords)
 					words[nwords].typ = 2;
 					goto fin;
 				}
-				else if (isupper(*start) && *line == ':')
+				else if (isupper((unsigned char) *start) && *line == ':')
 				{
 					words[nwords].typ = 3;
 					goto fin;

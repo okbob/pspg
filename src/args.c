@@ -133,7 +133,7 @@ static struct option long_options[] =
 static void
 consume_whitespace(const char **input)
 {
-	while (isspace(**input))
+	while (isspace((unsigned char) **input))
 	{
 		(*input)++;
 	}
@@ -183,7 +183,7 @@ buildargv(const char *input, int *_argc, char *appname)
 			arg = copybuf;
 			while (*input != '\0')
 			{
-				if (isspace(*input) && !squote && !dquote && !bsquote)
+				if (isspace((unsigned char) *input) && !squote && !dquote && !bsquote)
 				{
 					break;
 				}
@@ -990,7 +990,7 @@ get_format_type(char *path)
 		return FILE_MATRIX;
 
 	for (i = 0; i < 3; i++)
-		*w_ptr++ = tolower(*r_ptr++);
+		*w_ptr++ = tolower((unsigned char) *r_ptr++);
 
 	*w_ptr = '\0';
 

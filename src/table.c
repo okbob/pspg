@@ -1882,7 +1882,7 @@ cut_numeric_value(char *str, int xmin, int xmax, double *d, bool border0, bool *
 					}
 
 					/* first char should be a digit */
-					if (!isdigit(c))
+					if (!isdigit((unsigned char) c))
 					{
 						char	   *_nullstr = *nullstr;
 						size_t		len;
@@ -1963,14 +1963,14 @@ cut_numeric_value(char *str, int xmin, int xmax, double *d, bool border0, bool *
 						else
 							return false;
 					}
-					else if (!isdigit(c))
+					else if (!isdigit((unsigned char) c))
 					{
 						if (c == 'e' && !found_exponent && chrlen == 1 && decimal_point != '\0')
 						{
 							/* try to skip e+n */
 							if (str[1] == '+' || str[1] == '-')
 							{
-								if (isdigit(str[2]))
+								if (isdigit((unsigned char) str[2]))
 								{
 									/* too long string - should not be translated to number */
 									if (buffptr + 3 - buffer > (BUFFER_MAX_SIZE - 1))

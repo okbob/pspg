@@ -77,7 +77,7 @@ ThemeLoaderGetToken(Tokenizer *tokenizer, Token *token)
 		return token;
 	}
 
-	while (isspace(*tokenizer->current))
+	while (isspace((unsigned char) *tokenizer->current))
 		tokenizer->current++;
 
 	if (*tokenizer->current == '\0')
@@ -89,7 +89,7 @@ ThemeLoaderGetToken(Tokenizer *tokenizer, Token *token)
 	if (c == '#')
 	{
 		token->str = tokenizer->current;
-		while (isxdigit(*tokenizer->current))
+		while (isxdigit((unsigned char) *tokenizer->current))
 			tokenizer->current++;
 
 		if ((tokenizer->current - token->str) != 6)
@@ -103,9 +103,9 @@ ThemeLoaderGetToken(Tokenizer *tokenizer, Token *token)
 		token->size = 6;
 		token->value = (int) strtol(token->str, NULL, 16);
 	}
-	else if (isdigit(c))
+	else if (isdigit((unsigned char) c))
 	{
-		while (isdigit(*tokenizer->current))
+		while (isdigit((unsigned char) *tokenizer->current))
 			tokenizer->current++;
 
 		token->typ = TOKEN_NUMBER;

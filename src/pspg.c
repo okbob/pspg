@@ -1670,7 +1670,7 @@ test_upperchr(char *str)
 	{
 		while (*str != '\0')
 		{
-			if (isupper(*str))
+			if (isupper((unsigned char) *str))
 				return true;
 
 			str += 1;
