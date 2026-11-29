@@ -1,4 +1,4 @@
-project('pspg', ['c'], version: '5.9.1')
+project('pspg', ['c'], version: '5.9.2')
 
 build_args = [
   '-DPROJECT_NAME=' + meson.project_name(),
