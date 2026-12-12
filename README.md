@@ -817,7 +817,7 @@ there is not any difference from installation and work on Ubuntu (Debian)
 `pspg` is not ported to MS Windows yet. There is the dependency on ncurses and correctly (fully)
 implemented function `newterm` (`pdcurses` does this only on Unix platforms). It can work
 with WSL2 maybe (I didn't test it). An alternative can be using `less` pager, that is ported
-to some MS Win enviroments. `less` depends on `termcap`, and it is little bit more portable
+to some MS Win environments. `less` depends on `termcap`, and it is little bit more portable
 than `pspg` (`termcal` is low layer of ncurses). `less` supports fixed rows and with `--chop-long-lines`
 option or just `-S` can be used as pager for `pspg`.
 
